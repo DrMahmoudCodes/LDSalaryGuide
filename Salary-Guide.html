@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>L&D Salary Guide</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        .dashboard {
+            padding: 30px;
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            border: 1px solid #e9ecef;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .control-group label {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        select, input {
+            padding: 12px;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+
+        .clear-btn {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .clear-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.3);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border-left: 5px solid;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+        }
+
+        .stat-card.total { border-left-color: #3498db; }
+        .stat-card.avg-egp { border-left-color: #2ecc71; }
+        .stat-card.avg-usd { border-left-color: #f39c12; }
+        .stat-card.filtered { border-left-color: #9b59b6; }
+
+        .stat-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: linear-gradient(135deg, #34495e, #2c3e50);
+            color: white;
+            padding: 20px 15px;
+            text-align: left;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 0.85rem;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #ecf0f1;
+            transition: background-color 0.3s ease;
+        }
+
+        tr:hover td {
+            background-color: #f8f9fa;
+        }
+
+        tr:nth-child(even) {
+            background-color: #fbfcfd;
+        }
+
+        .salary-egp {
+            color: #27ae60;
+            font-weight: 600;
+        }
+
+        .salary-usd {
+            color: #f39c12;
+            font-weight: 600;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 50px;
+            color: #7f8c8d;
+            font-size: 1.2rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge.hybrid { background: #e8f5e8; color: #27ae60; }
+        .badge.remote { background: #e3f2fd; color: #2196f3; }
+        .badge.onsite { background: #fff3e0; color: #ff9800; }
+
+        @media (max-width: 768px) {
+            .header h1 { font-size: 2rem; }
+            .controls { grid-template-columns: 1fr; }
+            .stats { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+            
+            table, thead, tbody, th, td, tr {
+                display: block;
+            }
+            
+            thead tr {
+                position: absolute;
+                top: -9999px;
+                left: -9999px;
+            }
+            
+            tr {
+                border: 1px solid #ccc;
+                margin-bottom: 10px;
+                padding: 10px;
+                border-radius: 10px;
+                background: white;
+            }
+            
+            td {
+                border: none;
+                position: relative;
+                padding-left: 50% !important;
+                text-align: right;
+            }
+            
+            td:before {
+                content: attr(data-label) ": ";
+                position: absolute;
+                left: 15px;
+                width: 45%;
+                text-align: left;
+                font-weight: 600;
+                color: #2c3e50;
+            }
+        }
+        footer {
+            text-align: center;
+            padding: 15px;
+            background: #2c3e50;
+            color: white;
+            font-size: 0.9rem;
+            margin-top: 20px;
+            border-radius: 0 0 20px 20px;
+        }   
+        a {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 10px 20px;
+            background: #3498db;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: background 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💼 Welcome to the interactive L&D Salary Guide Dashboard</h1>
+            <p>This interactive salary guide empowers L&D professionals across the MENA region with data-driven insights to benchmark salaries in the Learning & Development field, helping them make informed career decisions.</p>
+            <a href="https://forms.gle/vwLFer3MAuLzvnpKA" target="_blank">To Help Make it more accurate - Submit your Salary</a> 
+        </div>
+        
+        <div class="dashboard">
+            <div class="controls">
+                <div class="control-group">
+                    <label for="fieldFilter">Field</label>
+                    <select id="fieldFilter">
+                        <option value="">All Fields</option>
+                    </select>
+                </div>
+                
+                <div class="control-group">
+                    <label for="levelFilter">Job Level</label>
+                    <select id="levelFilter">
+                        <option value="">All Levels</option>
+                    </select>
+                </div>
+                
+                <div class="control-group">
+                    <label for="countryFilter">Country</label>
+                    <select id="countryFilter">
+                        <option value="">All Countries</option>
+                    </select>
+                </div>
+                
+                <div class="control-group">
+                    <label for="conditionFilter">Work Condition</label>
+                    <select id="conditionFilter">
+                        <option value="">All Conditions</option>
+                    </select>
+                </div>
+                
+                <div class="control-group">
+                    <label for="experienceFilter">Experience</label>
+                    <select id="experienceFilter">
+                        <option value="">All Experience Levels</option>
+                    </select>
+                </div>
+                
+                <div class="control-group">
+                    <label for="minSalary">Min Salary (EGP)</label>
+                    <input type="number" id="minSalary" placeholder="0">
+                </div>
+                
+                <div class="control-group">
+                    <label for="maxSalary">Max Salary (EGP)</label>
+                    <input type="number" id="maxSalary" placeholder="100000">
+                </div>
+                
+                <div class="control-group">
+                    <button class="clear-btn" onclick="clearFilters()">Clear All Filters</button>
+                </div>
+            </div>
+            
+            <div class="stats">
+                <div class="stat-card total">
+                    <div class="stat-value" id="totalRecords">0</div>
+                    <div class="stat-label">Total Records</div>
+                </div>
+                <div class="stat-card filtered">
+                    <div class="stat-value" id="filteredRecords">0</div>
+                    <div class="stat-label">Filtered Results</div>
+                </div>
+                <div class="stat-card avg-egp">
+                    <div class="stat-value" id="avgSalaryEGP">0</div>
+                    <div class="stat-label">Average Salary (EGP)</div>
+                </div>
+                <div class="stat-card avg-usd">
+                    <div class="stat-value" id="avgSalaryUSD">$0</div>
+                    <div class="stat-label">Average Salary (USD)</div>
+                </div>
+            </div>
+            
+            <div class="table-container">
+                <table id="dataTable">
+                    <thead>
+                        <tr>
+                            <th>Field</th>
+                            <th>Job Title</th>
+                            <th>Net Salary</th>
+                            <th>Country</th>
+                            <th>Work Condition</th>
+                            <th>Company Nationality</th>
+                            <th>Experience</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <footer>
+        <p>&copy; 2025 L&D Salary Guide. All rights reserved - Made with ❤️ by Dr Mahmoud.</p>
+     </footer>
+
+    <script>
+        // Sample data from your Google Sheet
+        
+       
+
+        // async function fetchGoogleSheetData() {
+        //     const sheetUrl = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQAzq46OvJUKw0BJRWNHbajUJgxk8xHIBA6LZD2pIlNWgaN-fIFOHu5R8OsnYJIYr47N25eI3DjqYz0/pub?gid=2113335206&single=true&output=csv";
+        //     const response = await fetch(sheetUrl);
+        //     const csvText = await response.text();
+
+        //     // Parse CSV
+        //     const rows = csvText.split("\n").map(r => r.split(","));
+        //     const headers = rows[0];
+        //     const records = rows.slice(1).filter(r => r.length === headers.length);
+
+        //     data = records.map(row => ({
+        //         field: row[1].trim(),                         // Current Field
+        //         title: row[2].trim(),                         // Job Title
+        //         salary: parseFloat(row[3].trim()),            // Net Salary
+        //         currency: row[4].trim(),                      // Currency
+        //         country: row[5].trim(),                       // Country
+        //         condition: row[6].trim(),                     // Working condition
+        //         nationality: row[7].trim(),                   // Company's Nationality
+        //         hours: row[8].trim(),                         // Working Hours
+        //         experience: row[9].trim()                     // Years of experience
+        //     }));
+
+        //     filteredData = [...data];
+        //     init();
+        // }
+         let data = [];
+        let filteredData = [];
+        
+        async function fetchGoogleSheetData() {
+            const sheetUrl = "https://script.google.com/macros/s/AKfycbwBliKjPBZ81IhCX_2po-2oXRu6CYaa62_qxG2j8OMDARaVfj9RQSpxdcH9EDi6eAuO/exec";
+            const response = await fetch(sheetUrl);
+            const rawData = await response.json();
+
+            // map headers to expected keys
+            data = rawData.map(row => ({
+                field: row["Current Field"],
+                title: row["Job Title"],
+                salary: parseFloat(row["Net Salary"]) || 0,
+                currency: row["Currency"],
+                country: row["Country you are currently working from"],
+                condition: row["Working condition"],
+                nationality: row["Company's Nationality"],
+                hours: row["Working Hours"],
+                experience: row["Years of experience"]
+            }));
+
+    filteredData = [...data];
+    init(); // بعد ما الداتا تجيب
+}
+        // init();
+   
+        // let filteredData = [...data];
+
+        // Initialize the dashboard
+        function init() {
+            populateFilters();
+            updateStats();
+            renderTable(); // Load data from Google Sheets
+        }
+
+        // Populate filter dropdowns
+        function populateFilters() {
+            const fields = [...new Set(data.map(item => item.field))];
+            const levels = [...new Set(data.map(item => item.title))];
+            const countries = [...new Set(data.map(item => item.country))];
+            const conditions = [...new Set(data.map(item => item.condition))];
+            const experiences = [...new Set(data.map(item => item.experience))];
+
+            populateSelect('fieldFilter', fields);
+            populateSelect('levelFilter', levels);
+            populateSelect('countryFilter', countries);
+            populateSelect('conditionFilter', conditions);
+            populateSelect('experienceFilter', experiences);
+        }
+
+        // function populateSelect(selectId, options) {
+        //     const select = document.getElementById(selectId);
+        //     options.forEach(option => {
+        //         const optionElement = document.createElement('option');
+        //         optionElement.value = option;
+        //         optionElement.textContent = option;
+        //         select.appendChild(optionElement);
+        //     });
+        // }
+        function populateSelect(selectId, options) {
+            const select = document.getElementById(selectId);
+            select.innerHTML = '<option value="">All</option>'; // مسح القديم
+            options.forEach(option => {
+                const optionElement = document.createElement('option');
+                optionElement.value = option;
+                optionElement.textContent = option;
+                select.appendChild(optionElement);
+            });
+        }   
+        // Convert USD to EGP for calculations (using approximate rate)
+        function convertToEGP(salary, currency) {
+            return currency === 'USD' ? salary * 49 : salary; // Approximate USD to EGP rate
+        }
+
+        // Apply filters
+        function applyFilters() {
+            const fieldFilter = document.getElementById('fieldFilter').value;
+            const levelFilter = document.getElementById('levelFilter').value;
+            const countryFilter = document.getElementById('countryFilter').value;
+            const conditionFilter = document.getElementById('conditionFilter').value;
+            const experienceFilter = document.getElementById('experienceFilter').value;
+            const minSalary = parseInt(document.getElementById('minSalary').value) || 0;
+            const maxSalary = parseInt(document.getElementById('maxSalary').value) || Infinity;
+
+            filteredData = data.filter(item => {
+                const salaryInEGP = convertToEGP(item.salary, item.currency);
+                
+                return (!fieldFilter || item.field === fieldFilter) &&
+                       (!levelFilter || item.title === levelFilter) &&
+                       (!countryFilter || item.country === countryFilter) &&
+                       (!conditionFilter || item.condition === conditionFilter) &&
+                       (!experienceFilter || item.experience === experienceFilter) &&
+                       (salaryInEGP >= minSalary) &&
+                       (salaryInEGP <= maxSalary);
+            });
+
+            updateStats();
+            renderTable();
+        }
+
+        // Update statistics
+        function updateStats() {
+            const totalRecords = data.length;
+            const filteredRecords = filteredData.length;
+            
+            const salariesInEGP = filteredData.map(item => convertToEGP(item.salary, item.currency));
+            const avgSalaryEGP = salariesInEGP.length ? Math.round(salariesInEGP.reduce((sum, salary) => sum + salary, 0) / salariesInEGP.length) : 0;
+            const avgSalaryUSD = Math.round(avgSalaryEGP / 49); // Convert back to USD
+
+            document.getElementById('totalRecords').textContent = totalRecords;
+            document.getElementById('filteredRecords').textContent = filteredRecords;
+            document.getElementById('avgSalaryEGP').textContent = avgSalaryEGP.toLocaleString() + ' EGP';
+            document.getElementById('avgSalaryUSD').textContent = '$' + avgSalaryUSD.toLocaleString();
+        }
+
+        // Render table
+        function renderTable() {
+            const tableBody = document.getElementById('tableBody');
+            
+            if (filteredData.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="7" class="no-data">No data matches your filters</td></tr>';
+                return;
+            }
+
+            tableBody.innerHTML = filteredData.map(item => `
+                <tr>
+                    <td data-label="Field">${item.field}</td>
+                    <td data-label="Job Title">${item.title}</td>
+                    <td data-label="Net Salary" class="salary-${item.currency.toLowerCase()}">
+                        ${item.salary.toLocaleString()} ${item.currency}
+                        ${item.currency === 'USD' ? `<br><small>(≈${(item.salary * 49).toLocaleString()} EGP)</small>` : ''}
+                    </td>
+                    <td data-label="Country">${item.country}</td>
+                    <td data-label="Work Condition">
+                        <span class="badge ${item.condition.toLowerCase().replace('-', '').replace('remotely', 'remote')}">${item.condition}</span> ${item.hours ? `<br><small>${item.hours} hrs/day</small>` : ''}
+                    </td>
+                    <td data-label="Company Nationality">${item.nationality}</td>
+                    <td data-label="Experience">${item.experience}</td>
+                </tr>
+            `).join('');
+        }
+
+        // Clear all filters
+        function clearFilters() {
+            document.getElementById('fieldFilter').value = '';
+            document.getElementById('levelFilter').value = '';
+            document.getElementById('countryFilter').value = '';
+            document.getElementById('conditionFilter').value = '';
+            document.getElementById('experienceFilter').value = '';
+            document.getElementById('minSalary').value = '';
+            document.getElementById('maxSalary').value = '';
+            
+            filteredData = [...data];
+            updateStats();
+            renderTable();
+        }
+
+        // Add event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+        fetchGoogleSheetData();
+
+        // Filter listeners
+        document.getElementById('fieldFilter').addEventListener('change', applyFilters);
+        document.getElementById('levelFilter').addEventListener('change', applyFilters);
+        document.getElementById('countryFilter').addEventListener('change', applyFilters);
+        document.getElementById('conditionFilter').addEventListener('change', applyFilters);
+        document.getElementById('experienceFilter').addEventListener('change', applyFilters);
+        document.getElementById('minSalary').addEventListener('input', applyFilters);
+        document.getElementById('maxSalary').addEventListener('input', applyFilters);
+    });
+    </script>
+</body>
+</html>
